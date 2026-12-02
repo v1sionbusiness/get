@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AddressDialog } from "@/components/get/address-dialog";
 import { Logo } from "@/components/get/logo";
+import { toast } from "@/hooks/use-toast";
 import { selectActiveAddress, useGetStore } from "@/lib/store";
 
 interface HeaderProps {

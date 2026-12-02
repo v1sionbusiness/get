@@ -30,7 +30,9 @@ export function BottomNav() {
       key: "cart" as const,
       label: "Cart",
       icon: ShoppingBag,
-      active: view === "checkout",
+      // Checkout is a full-screen view that hides this nav, so the tab
+      // never renders in an active state; clicking opens the checkout.
+      active: false,
       badge: cartCount,
       onClick: () => {
         if (cartCount > 0) {

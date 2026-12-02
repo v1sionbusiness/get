@@ -14,16 +14,23 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "get — Food Delivery",
+  title: "get — Food Delivery Simulator",
   description:
-    "Order food from the best restaurants near you and follow your delivery in real time. get — food delivery made simple.",
-  keywords: ["food delivery", "get", "order food", "restaurant delivery"],
+    "A food delivery simulator inspired by GrabFood: browse fast-food menus, pin your address on a real map, and track your simulated rider. No real orders, no real payments.",
+  keywords: [
+    "food delivery simulator",
+    "get",
+    "order food demo",
+    "GrabFood clone",
+    "fast food menu simulator",
+  ],
   icons: {
     icon: "/favicon-get.svg",
   },
   openGraph: {
-    title: "get — Food Delivery",
-    description: "Order food from the best restaurants near you and follow your delivery in real time.",
+    title: "get — Food Delivery Simulator",
+    description:
+      "Browse fast-food menus, pin your address on a real map, and watch your simulated rider. No real money, ever.",
     siteName: "get",
     type: "website",
   },

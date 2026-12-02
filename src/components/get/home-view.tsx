@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { AlertTriangle, Bike, Clock, MapPin, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { categories, type Restaurant } from "@/lib/data";
 import { peso } from "@/lib/order";
 import { useGetStore } from "@/lib/store";
+import { fadeUp, staggerContainer } from "@/components/get/motion-presets";
 
 function PromoCard({
   image,
@@ -22,8 +24,11 @@ function PromoCard({
   onClick: () => void;
 }) {
   return (
-    <button
+    <motion.button
       onClick={onClick}
+      whileHover={{ scale: 1.02, y: -2 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 320, damping: 22 }}
       className="relative h-40 w-72 shrink-0 snap-start overflow-hidden rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-96"
       aria-label={`${title} — ${subtitle}`}
     >
@@ -33,16 +38,20 @@ function PromoCard({
         <h3 className="text-lg font-bold">{title}</h3>
         <p className="text-sm opacity-90">{subtitle}</p>
       </div>
-    </button>
+    </motion.button>
   );
 }
 
-function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
+function RestaurantCard({ restaurant, featured = false }: { restaurant: Restaurant; featured?: boolean }) {
   const openRestaurant = useGetStore((s) => s.openRestaurant);
 
   return (
-    <button
+    <motion.button
       onClick={() => openRestaurant(restaurant.id)}
+      variants={fadeUp}
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 320, damping: 24 }}
       className="group overflow-hidden rounded-xl border bg-card text-left shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       aria-label={`Open ${restaurant.name}`}
     >
@@ -62,6 +71,11 @@ function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
         {restaurant.isNew && (
           <Badge className="absolute right-2 top-2" variant="secondary">
             New
+          </Badge>
+        )}
+        {featured && (
+          <Badge className="absolute bottom-2 left-2 border bg-background/90 text-foreground" variant="outline">
+            Featured
           </Badge>
         )}
       </div>
@@ -90,7 +104,7 @@ function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
           )}
         </p>
       </div>
-    </button>
+    </motion.button>
   );
 }
 
@@ -135,21 +149,27 @@ function HomeSkeleton() {
 const promos = [
   {
     image: "/images/chicken-1.jpg",
-    title: "Free delivery on your first order",
-    subtitle: "Use voucher GETFREE at checkout",
-    restaurantId: "kuya-chiks",
+    title: "8-pc Chickenjoy Bucket ₱749",
+    subtitle: "Jollibee — family size, simulated money only",
+    restaurantId: "jollibee",
+  },
+  {
+    image: "/images/burger-4.jpg",
+    title: "Big Mac ₱199, all day",
+    subtitle: "McDonald's — cravings on the house",
+    restaurantId: "mcdonalds",
+  },
+  {
+    image: "/images/chicken-5.jpg",
+    title: "Famous Chicken Sandwich ₱165",
+    subtitle: "Popeyes — crispy, spicy, pretend",
+    restaurantId: "popeyes",
   },
   {
     image: "/images/pizza-1.jpg",
-    title: "Buy 1 Get 1 Pizza Tuesday",
-    subtitle: "Every Tuesday at Napoli Wood-Fired Pizza",
-    restaurantId: "napoli-pizza",
-  },
-  {
-    image: "/images/milktea-1.jpg",
-    title: "Milk tea 20% off, all week",
-    subtitle: "Plus free delivery on every order",
-    restaurantId: "boba-heaven",
+    title: "Personal Pan Pizza from ₱199",
+    subtitle: "Pizza Hut — pan-tastic demo deals",
+    restaurantId: "pizza-hut",
   },
 ];
 
@@ -206,8 +226,13 @@ export function HomeView({
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6">
-      <section aria-label="Promotions" className="flex snap-x gap-4 overflow-x-auto pb-2 no-scrollbar">
+    <motion.div
+      variants={staggerContainer}
+      initial="hidden"
+      animate="show"
+      className="mx-auto w-full max-w-6xl space-y-8 px-4 py-6"
+    >
+      <motion.section variants={fadeUp} aria-label="Promotions" className="flex snap-x gap-4 overflow-x-auto pb-2 no-scrollbar">
         {promos.map((p) => (
           <PromoCard
             key={p.title}
@@ -217,14 +242,15 @@ export function HomeView({
             onClick={() => openRestaurant(p.restaurantId)}
           />
         ))}
-      </section>
+      </motion.section>
 
-      <section aria-label="Food categories">
+      <motion.section variants={fadeUp} aria-label="Food categories">
         <div className="flex gap-6 overflow-x-auto pb-2 no-scrollbar">
           {categories.map((cat) => (
-            <button
+            <motion.button
               key={cat.key}
               onClick={() => setActiveCategory(cat.key)}
+              whileTap={{ scale: 0.92 }}
               className="flex shrink-0 flex-col items-center gap-2 focus-visible:outline-none"
               aria-pressed={activeCategory === cat.key}
             >
@@ -248,27 +274,27 @@ export function HomeView({
               >
                 {cat.label}
               </span>
-            </button>
+            </motion.button>
           ))}
         </div>
-      </section>
+      </motion.section>
 
       {featured.length > 0 && !searchQuery && (
-        <section aria-label="Featured deals">
+        <motion.section variants={fadeUp} aria-label="Featured deals">
           <div className="flex items-baseline justify-between">
             <h2 className="text-xl font-bold">Featured deals</h2>
           </div>
           <div className="mt-4 flex gap-4 overflow-x-auto pb-2 no-scrollbar">
             {featured.map((r) => (
               <div key={r.id} className="w-64 shrink-0">
-                <RestaurantCard restaurant={r} />
+                <RestaurantCard restaurant={r} featured />
               </div>
             ))}
           </div>
-        </section>
+        </motion.section>
       )}
 
-      <section aria-label="Restaurants near you">
+      <motion.section variants={fadeUp} aria-label="Restaurants near you">
         <div className="flex items-baseline justify-between">
           <h2 className="text-xl font-bold">
             {searchQuery ? `Results for "${searchQuery}"` : "Restaurants near you"}
@@ -283,13 +309,18 @@ export function HomeView({
             </p>
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="show"
+            className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          >
             {filtered.map((r) => (
               <RestaurantCard key={r.id} restaurant={r} />
             ))}
-          </div>
+          </motion.div>
         )}
-      </section>
-    </div>
+      </motion.section>
+    </motion.div>
   );
 }

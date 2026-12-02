@@ -22,6 +22,13 @@ function toNumber(value: unknown, fallback = 0): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+/** Demo simulator: accepts an optional destination pin for the tracking map. */
+function toCoordOrNull(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -56,6 +63,8 @@ export async function POST(req: Request) {
       payment,
       paymentLabel: paymentLabel(payment),
       address: String(body.address),
+      lat: toCoordOrNull(body.lat),
+      lng: toCoordOrNull(body.lng),
       rider,
       createdAt: Date.now(),
       etaMinutes: 25 + Math.floor(Math.random() * 10),

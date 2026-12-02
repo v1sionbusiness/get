@@ -22,6 +22,9 @@ export interface Order {
   payment: string;
   paymentLabel: string;
   address: string;
+  /** Destination pin used by the demo tracking map (null when unavailable). */
+  lat: number | null;
+  lng: number | null;
   rider: Rider;
   createdAt: number;
   etaMinutes: number;

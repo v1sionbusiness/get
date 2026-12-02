@@ -13,12 +13,15 @@ import {
   Star,
   Store,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { LiveMap } from "@/components/get/live-map";
 import { STAGES, deliveryProgress, etaText, peso, stageIndexAt } from "@/lib/order";
 import type { Order } from "@/lib/order";
+import { restaurants } from "@/lib/data";
 import { useGetStore } from "@/lib/store";
 import { toast } from "@/hooks/use-toast";
 
@@ -61,48 +64,68 @@ export function TrackingView({ order }: { order: Order }) {
         <p className="mt-2 text-xs opacity-80">
           Demo mode: the delivery journey is accelerated and completes in about 2.5 minutes.
         </p>
+        <Badge
+          variant="outline"
+          className="mt-3 border-primary-foreground/40 bg-primary-foreground/10 text-primary-foreground"
+        >
+          Simulator — no real rider, no real food
+        </Badge>
       </section>
 
-      <section aria-label="Rider location map" className="relative h-40 overflow-hidden rounded-2xl border">
-        <div className="absolute inset-0 bg-gradient-to-br from-accent via-background to-accent" aria-hidden="true" />
-        <svg
-          viewBox="0 0 100 40"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full text-primary/60"
-          aria-hidden="true"
-        >
-          <path
-            d="M8 32 C 30 6, 68 36, 92 10"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="0.8"
-            strokeDasharray="3 2.5"
+      {order.lat !== null && order.lng !== null ? (
+        <section aria-label="Rider location map">
+          <LiveMap
+            order={order}
+            restaurant={
+              restaurants.find((r) => r.id === order.restaurantId) ?? null
+            }
           />
-        </svg>
-        <div className="absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-2" aria-hidden="true">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
-            <Store className="h-4 w-4" />
-          </span>
-          <span className="rounded-md bg-background/90 px-2 py-1 text-xs font-medium shadow-sm">
-            {order.restaurantName}
-          </span>
-        </div>
-        <div
-          className="absolute top-[62%] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all duration-1000"
-          style={{ left: `calc(${8 + progress * 78}% - 18px)` }}
-          aria-hidden="true"
-        >
-          <Bike className="h-4 w-4" />
-        </div>
-        <div className="absolute bottom-3 right-3 flex items-center gap-2" aria-hidden="true">
-          <span className="rounded-md bg-background/90 px-2 py-1 text-xs font-medium shadow-sm">
-            {order.address.split(",")[0]}
-          </span>
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-background shadow">
-            <MapPin className="h-4 w-4" />
-          </span>
-        </div>
-      </section>
+        </section>
+      ) : (
+        <section aria-label="Rider location map" className="relative h-40 overflow-hidden rounded-2xl border">
+          <div className="absolute inset-0 bg-gradient-to-br from-accent via-background to-accent" aria-hidden="true" />
+          <svg
+            viewBox="0 0 100 40"
+            preserveAspectRatio="none"
+            className="absolute inset-0 h-full w-full text-primary/60"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 32 C 30 6, 68 36, 92 10"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.8"
+              strokeDasharray="3 2.5"
+            />
+          </svg>
+          <div className="absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-2" aria-hidden="true">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
+              <Store className="h-4 w-4" />
+            </span>
+            <span className="rounded-md bg-background/90 px-2 py-1 text-xs font-medium shadow-sm">
+              {order.restaurantName}
+            </span>
+          </div>
+          <div
+            className="absolute top-[62%] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all duration-1000"
+            style={{ left: `calc(${8 + progress * 78}% - 18px)` }}
+            aria-hidden="true"
+          >
+            <Bike className="h-4 w-4" />
+          </div>
+          <div className="absolute bottom-3 right-3 flex items-center gap-2" aria-hidden="true">
+            <span className="rounded-md bg-background/90 px-2 py-1 text-xs font-medium shadow-sm">
+              {order.address.split(",")[0]}
+            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-background shadow">
+              <MapPin className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="absolute inset-x-3 bottom-1 text-[10px] text-muted-foreground">
+            Tip: save an address with a map pin at checkout to unlock the live map view.
+          </p>
+        </section>
+      )}
 
       {stageIdx >= 1 ? (
         <Card>
@@ -266,6 +289,9 @@ export function TrackingView({ order }: { order: Order }) {
           </div>
           <p className="pt-2 text-xs text-muted-foreground">
             Delivering to: {order.address}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Payment: {order.paymentLabel} (simulated — no money was charged)
           </p>
         </CardContent>
       </Card>

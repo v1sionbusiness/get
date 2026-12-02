@@ -1,15 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Header } from "@/components/get/header";
 import { Footer } from "@/components/get/footer";
 import { BottomNav } from "@/components/get/bottom-nav";
 import { CartBar } from "@/components/get/cart-bar";
+import { SimulatorNotice } from "@/components/get/simulator-notice";
 import { HomeView } from "@/components/get/home-view";
 import { RestaurantView } from "@/components/get/restaurant-view";
 import { CheckoutView } from "@/components/get/checkout-view";
 import { TrackingView } from "@/components/get/tracking-view";
 import { OrdersView } from "@/components/get/orders-view";
+import { AboutView, PrivacyView, TermsView } from "@/components/get/legal-views";
+import { viewTransition } from "@/components/get/motion-presets";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Restaurant } from "@/lib/data";
 import { useGetStore } from "@/lib/store";
@@ -27,6 +31,12 @@ function AppSkeleton() {
     </div>
   );
 }
+
+const LEGAL_TITLES: Record<string, string> = {
+  about: "About get",
+  terms: "Terms & Conditions",
+  privacy: "Privacy Policy",
+};
 
 export default function Home() {
   const [mounted, setMounted] = useState(false);
@@ -77,7 +87,15 @@ export default function Home() {
   }, [mounted, view, restaurants, restaurant, cartRestaurant, activeOrder, go]);
 
   const headerTitle =
-    view === "restaurant" ? undefined : view === "checkout" ? "Checkout" : view === "tracking" ? "Track order" : view === "orders" ? undefined : undefined;
+    view === "restaurant"
+      ? undefined
+      : view === "checkout"
+        ? "Checkout"
+        : view === "tracking"
+          ? "Track order"
+          : view === "orders"
+            ? undefined
+            : LEGAL_TITLES[view];
 
   const handleBack = () => {
     if (view === "restaurant") go("home");
@@ -86,8 +104,39 @@ export default function Home() {
     else go("home");
   };
 
+  const renderView = () => {
+    switch (view) {
+      case "home":
+        return (
+          <HomeView
+            restaurants={restaurants ?? []}
+            loading={restaurants === null}
+            error={loadError}
+            onRetry={() => void load()}
+          />
+        );
+      case "restaurant":
+        return restaurant ? <RestaurantView restaurant={restaurant} /> : null;
+      case "checkout":
+        return cartRestaurant ? <CheckoutView restaurant={cartRestaurant} /> : null;
+      case "tracking":
+        return activeOrder ? <TrackingView order={activeOrder} /> : null;
+      case "orders":
+        return <OrdersView orders={orders} />;
+      case "about":
+        return <AboutView />;
+      case "terms":
+        return <TermsView />;
+      case "privacy":
+        return <PrivacyView />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-muted/40">
+      <SimulatorNotice />
       <Header
         title={headerTitle}
         onBack={view === "home" ? undefined : handleBack}
@@ -97,20 +146,11 @@ export default function Home() {
         {!mounted ? (
           <AppSkeleton />
         ) : (
-          <>
-            {view === "home" && (
-              <HomeView
-                restaurants={restaurants ?? []}
-                loading={restaurants === null}
-                error={loadError}
-                onRetry={() => void load()}
-              />
-            )}
-            {view === "restaurant" && restaurant && <RestaurantView restaurant={restaurant} />}
-            {view === "checkout" && (cartRestaurant ? <CheckoutView restaurant={cartRestaurant} /> : null)}
-            {view === "tracking" && activeOrder && <TrackingView order={activeOrder} />}
-            {view === "orders" && <OrdersView orders={orders} />}
-          </>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={view} {...viewTransition}>
+              {renderView()}
+            </motion.div>
+          </AnimatePresence>
         )}
       </main>
 

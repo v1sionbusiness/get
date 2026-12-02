@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronLeft, MapPin, Search, ShoppingBag, X } from "lucide-react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, MapPin, Receipt, Search, ShoppingBag, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AddressDialog } from "@/components/get/address-dialog";
 import { Logo } from "@/components/get/logo";
-import { useGetStore } from "@/lib/store";
-import { toast } from "@/hooks/use-toast";
+import { selectActiveAddress, useGetStore } from "@/lib/store";
 
 interface HeaderProps {
   title?: string;
@@ -20,16 +22,17 @@ export function Header({ title, onBack }: HeaderProps) {
   const go = useGetStore((s) => s.go);
   const openOrder = useGetStore((s) => s.openOrder);
   const cartCount = useGetStore((s) => s.cart.reduce((sum, l) => sum + l.qty, 0));
-  const address = useGetStore((s) => s.address);
+  const address = useGetStore(selectActiveAddress);
   const activeOrderId = useGetStore((s) => s.activeOrderId);
   const orders = useGetStore((s) => s.orders);
+  const [addressOpen, setAddressOpen] = useState(false);
 
   const activeOrder =
     view !== "tracking" && activeOrderId
       ? orders.find((o) => o.id === activeOrderId)
       : undefined;
 
-  const shortAddress = address.split(",")[0];
+  const shortAddress = address?.address?.split(",")[0] ?? "your address";
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -49,17 +52,12 @@ export function Header({ title, onBack }: HeaderProps) {
         )}
 
         {title ? (
-          <h1 className="truncate text-lg font-bold">{title}</h1>
+          <p className="truncate text-lg font-bold">{title}</p>
         ) : (
           <button
-            onClick={() =>
-              toast({
-                title: "Delivery address",
-                description: "You can change your delivery address at checkout.",
-              })
-            }
+            onClick={() => setAddressOpen(true)}
             className="hidden min-w-0 flex-1 items-center gap-1.5 text-left md:flex"
-            aria-label="Current delivery address"
+            aria-label="Change delivery address"
           >
             <MapPin className="h-4 w-4 shrink-0 text-primary" />
             <span className="truncate text-sm text-muted-foreground">
@@ -78,6 +76,16 @@ export function Header({ title, onBack }: HeaderProps) {
             </Badge>
           )}
           <Button
+            variant="ghost"
+            size="sm"
+            className="hidden md:inline-flex"
+            onClick={() => go("orders")}
+            aria-label="View your orders"
+          >
+            <Receipt className="h-4 w-4" aria-hidden="true" />
+            Orders
+          </Button>
+          <Button
             variant="outline"
             size="icon"
             className="relative"
@@ -94,11 +102,20 @@ export function Header({ title, onBack }: HeaderProps) {
             }}
           >
             <ShoppingBag className="h-5 w-5" />
-            {cartCount > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                {cartCount}
-              </span>
-            )}
+            <AnimatePresence>
+              {cartCount > 0 && (
+                <motion.span
+                  key={cartCount}
+                  initial={{ scale: 0.4, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.4, opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 22 }}
+                  className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground"
+                >
+                  {cartCount}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </Button>
         </div>
       </div>
@@ -126,6 +143,8 @@ export function Header({ title, onBack }: HeaderProps) {
           </div>
         </div>
       )}
+
+      <AddressDialog open={addressOpen} onOpenChange={setAddressOpen} />
     </header>
   );
 }

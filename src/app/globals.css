@@ -130,3 +130,63 @@
     scrollbar-width: none;
   }
 }
+
+/* --- Leaflet map integration (get simulator) --- */
+.leaflet-container {
+  position: relative;
+  z-index: 0;
+  background: #e9e7e2;
+  font-family: inherit;
+}
+
+/* Teardrop pin used by the address picker */
+.get-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+.get-pin-dot {
+  width: 26px;
+  height: 26px;
+  background: oklch(0.64 0.17 156);
+  border: 2px solid white;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.35);
+  animation: get-pin-drop 0.4s ease-out;
+}
+@keyframes get-pin-drop {
+  0% { transform: rotate(-45deg) translateY(-10px); opacity: 0; }
+  100% { transform: rotate(-45deg) translateY(0); opacity: 1; }
+}
+
+/* Circular markers for store / home / rider */
+.get-marker-wrapper {
+  background: transparent;
+  border: none;
+}
+.get-marker-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 2.5px solid white;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.35);
+}
+.get-marker-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.get-rider-pulse {
+  position: absolute;
+  inset: -9px;
+  border-radius: 9999px;
+  border: 2px solid rgb(0 177 79 / 0.55);
+  animation: get-pulse 1.5s ease-out infinite;
+}
+@keyframes get-pulse {
+  0% { transform: scale(0.6); opacity: 1; }
+  100% { transform: scale(1.45); opacity: 0; }
+}

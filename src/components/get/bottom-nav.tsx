@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Receipt, ShoppingBag } from "lucide-react";
+import { Home, Info, Receipt, ShoppingBag } from "lucide-react";
 import { useGetStore } from "@/lib/store";
 import { toast } from "@/hooks/use-toast";
 
@@ -43,6 +43,13 @@ export function BottomNav() {
         }
       },
     },
+    {
+      key: "about" as const,
+      label: "About",
+      icon: Info,
+      active: view === "about" || view === "terms" || view === "privacy",
+      onClick: () => go("about"),
+    },
   ];
 
   return (
@@ -51,7 +58,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-background md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto grid max-w-md grid-cols-3">
+      <div className="mx-auto grid max-w-md grid-cols-4">
         {items.map((item) => {
           const Icon = item.icon;
           return (

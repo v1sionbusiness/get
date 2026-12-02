@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { Bike, Clock, MapPin, Plus, Star, Ticket } from "lucide-react";
 import {
   AlertDialog,
@@ -18,6 +19,7 @@ import { VOUCHER_LABEL, type MenuItem, type Restaurant } from "@/lib/data";
 import { peso } from "@/lib/order";
 import { useGetStore } from "@/lib/store";
 import { toast } from "@/hooks/use-toast";
+import { fadeUp, staggerContainer } from "@/components/get/motion-presets";
 
 function MenuSectionBlock({
   restaurant,
@@ -31,10 +33,17 @@ function MenuSectionBlock({
   return (
     <section id={`section-${section.id}`} className="scroll-mt-32">
       <h2 className="mb-3 text-lg font-bold">{section.title}</h2>
-      <div className="space-y-3">
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "-40px" }}
+        className="space-y-3"
+      >
         {section.items.map((item) => (
-          <article
+          <motion.article
             key={item.id}
+            variants={fadeUp}
             className="flex items-stretch justify-between gap-4 rounded-xl border bg-card p-4 transition-shadow hover:shadow-sm"
           >
             <div className="flex min-w-0 flex-1 flex-col">
@@ -53,17 +62,19 @@ function MenuSectionBlock({
                 sizes="112px"
                 className="object-cover"
               />
-              <button
+              <motion.button
                 onClick={() => onAdd(item)}
+                whileTap={{ scale: 0.85 }}
+                whileHover={{ scale: 1.08 }}
                 aria-label={`Add ${item.name} to cart`}
-                className="absolute bottom-1.5 right-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="absolute bottom-1.5 right-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Plus className="h-5 w-5" />
-              </button>
+              </motion.button>
             </div>
-          </article>
+          </motion.article>
         ))}
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -105,7 +116,12 @@ export function RestaurantView({ restaurant }: { restaurant: Restaurant }) {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-4 pb-28">
-      <div className="relative h-44 overflow-hidden rounded-2xl md:h-64">
+      <motion.div
+        initial={{ scale: 1.04, opacity: 0.6 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="relative h-44 overflow-hidden rounded-2xl md:h-64"
+      >
         <Image
           src={restaurant.cover}
           alt={`${restaurant.name} cover photo`}
@@ -113,7 +129,7 @@ export function RestaurantView({ restaurant }: { restaurant: Restaurant }) {
           sizes="(max-width: 768px) 100vw, 896px"
           className="object-cover"
         />
-      </div>
+      </motion.div>
 
       <div className="mt-4 space-y-2">
         <h1 className="text-2xl font-bold">{restaurant.name}</h1>

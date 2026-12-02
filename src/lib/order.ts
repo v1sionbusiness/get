@@ -89,3 +89,31 @@ export function peso(n: number): string {
 export function isDelivered(createdAt: number, now: number): boolean {
   return now - createdAt >= DEMO_DELIVERY_MS;
 }
+
+/**
+ * Simulated "restaurant branch" position.
+ *
+ * The demo restaurants carry fixed coordinates (Metro Manila), but the user's
+ * delivery address can be anywhere in the Philippines. To keep the tracking
+ * map believable for every address, the branch is placed 400–1,300 m from the
+ * delivery address, in a direction deterministically derived from the
+ * restaurant id (same restaurant always maps to the same relative spot).
+ */
+export function simulatedBranchCoords(
+  restaurantId: string,
+  fallback: { lat: number; lng: number },
+  dest: { lat: number | null; lng: number | null }
+): { lat: number; lng: number } {
+  if (dest.lat === null || dest.lng === null) return fallback;
+  let h = 0;
+  for (let i = 0; i < restaurantId.length; i++) {
+    h = (h * 31 + restaurantId.charCodeAt(i)) >>> 0;
+  }
+  const angle = (h % 360) * (Math.PI / 180);
+  const distKm = 0.4 + ((h >> 8) % 900) / 1000; // 0.4 – 1.3 km
+  const latRad = (dest.lat * Math.PI) / 180;
+  return {
+    lat: dest.lat + (distKm * Math.cos(angle)) / 111.32,
+    lng: dest.lng + (distKm * Math.sin(angle)) / (111.32 * Math.cos(latRad)),
+  };
+}

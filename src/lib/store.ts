@@ -81,6 +81,8 @@ interface GetState {
   clearCart: () => void;
   setActiveAddress: (id: string) => void;
   addAddress: (address: Omit<SavedAddress, "id">) => void;
+  /** Persist geocoded coordinates for a saved address (simulator, local only). */
+  updateAddressCoords: (id: string, lat: number, lng: number) => void;
   removeAddress: (id: string) => void;
   setPayment: (payment: PaymentMethod) => void;
   setUseVoucher: (use: boolean) => void;
@@ -161,6 +163,11 @@ export const useGetStore = create<GetState>()(
           };
         }),
 
+      updateAddressCoords: (id, lat, lng) =>
+        set((state) => ({
+          addresses: state.addresses.map((a) => (a.id === id ? { ...a, lat, lng } : a)),
+        })),
+
       removeAddress: (id) =>
         set((state) => {
           const addresses = state.addresses.filter((a) => a.id !== id);
@@ -191,7 +198,7 @@ export const useGetStore = create<GetState>()(
     }),
     {
       name: "get-store",
-      version: 2,
+      version: 3,
       migrate: (persisted) => {
         const p = { ...((persisted ?? {}) as Record<string, unknown>) };
         // Fold the legacy flat address field (v1) into the saved-address list.
@@ -202,13 +209,30 @@ export const useGetStore = create<GetState>()(
         if (legacy && !addresses.some((a) => a.address === legacy)) {
           addresses.push({ id: "saved-legacy", label: "My address", address: legacy, lat: null, lng: null });
         }
+        // v3: sanitize saved addresses and legacy orders. Orders placed before
+        // the simulator edition carry no lat/lng at all (undefined, not null),
+        // which used to break the tracking map's coordinate checks.
+        const sanitizedAddresses = addresses.map((a) => ({
+          ...a,
+          lat: typeof a.lat === "number" ? a.lat : null,
+          lng: typeof a.lng === "number" ? a.lng : null,
+        }));
+        const orders = Array.isArray(p.orders)
+          ? (p.orders as Order[]).map((o) => ({
+              ...o,
+              lat: typeof o?.lat === "number" ? o.lat : null,
+              lng: typeof o?.lng === "number" ? o.lng : null,
+            }))
+          : [];
         return {
           ...(p as object),
-          addresses,
+          addresses: sanitizedAddresses,
+          orders,
           activeAddressId:
-            typeof p.activeAddressId === "string" && addresses.some((a) => a.id === p.activeAddressId)
+            typeof p.activeAddressId === "string" &&
+            sanitizedAddresses.some((a) => a.id === p.activeAddressId)
               ? (p.activeAddressId as string)
-              : addresses[0].id,
+              : sanitizedAddresses[0].id,
           simAcked: Boolean(p.simAcked),
         } as GetState;
       },

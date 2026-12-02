@@ -34,6 +34,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { AddressDialog } from "@/components/get/address-dialog";
+import { geocodeAddress } from "@/components/get/map-picker";
 import { VOUCHER_LABEL, type Restaurant } from "@/lib/data";
 import { peso } from "@/lib/order";
 import { selectActiveAddress, useGetStore, type PaymentMethod } from "@/lib/store";
@@ -67,6 +68,7 @@ export function CheckoutView({ restaurant }: { restaurant: Restaurant }) {
   const activeAddress = useGetStore(selectActiveAddress);
   const setActiveAddress = useGetStore((s) => s.setActiveAddress);
   const removeAddress = useGetStore((s) => s.removeAddress);
+  const updateAddressCoords = useGetStore((s) => s.updateAddressCoords);
   const payment = useGetStore((s) => s.payment);
   const setPayment = useGetStore((s) => s.setPayment);
   const useVoucher = useGetStore((s) => s.useVoucher);
@@ -90,6 +92,28 @@ export function CheckoutView({ restaurant }: { restaurant: Restaurant }) {
     if (!canPlace) return;
     setPlacing(true);
     try {
+      // Resolve map coordinates for the selected address. Text-only addresses
+      // are geocoded once via OpenStreetMap (with retries); if that still
+      // fails we leave the pin empty so tracking shows the schematic route
+      // instead of silently teleporting the rider to the branch city.
+      let lat = activeAddress.lat;
+      let lng = activeAddress.lng;
+      if (typeof lat !== "number" || typeof lng !== "number") {
+        const geo = await geocodeAddress(activeAddress.address);
+        if (geo) {
+          lat = geo.lat;
+          lng = geo.lng;
+          updateAddressCoords(activeAddress.id, geo.lat, geo.lng);
+        } else {
+          lat = null;
+          lng = null;
+          toast({
+            title: "Address not found on the map",
+            description:
+              "We couldn't locate it right now, so tracking shows a simplified route. Pin it on the map for the live view.",
+          });
+        }
+      }
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -103,8 +127,8 @@ export function CheckoutView({ restaurant }: { restaurant: Restaurant }) {
           total,
           payment,
           address: activeAddress.address,
-          lat: activeAddress.lat,
-          lng: activeAddress.lng,
+          lat,
+          lng,
         }),
       });
       if (!res.ok) throw new Error("Order failed");

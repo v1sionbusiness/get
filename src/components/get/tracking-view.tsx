@@ -19,7 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { LiveMap } from "@/components/get/live-map";
-import { STAGES, deliveryProgress, etaText, peso, stageIndexAt } from "@/lib/order";
+import { STAGES, deliveryProgress, etaText, peso, simulatedBranchCoords, stageIndexAt } from "@/lib/order";
 import type { Order } from "@/lib/order";
 import { restaurants } from "@/lib/data";
 import { useGetStore } from "@/lib/store";
@@ -72,12 +72,21 @@ export function TrackingView({ order }: { order: Order }) {
         </Badge>
       </section>
 
-      {order.lat !== null && order.lng !== null ? (
+      {typeof order.lat === "number" && typeof order.lng === "number" ? (
         <section aria-label="Rider location map">
           <LiveMap
             order={order}
             restaurant={
-              restaurants.find((r) => r.id === order.restaurantId) ?? null
+              restaurants.find((r) => r.id === order.restaurantId)
+                ? simulatedBranchCoords(
+                    order.restaurantId,
+                    {
+                      lat: restaurants.find((r) => r.id === order.restaurantId)!.lat,
+                      lng: restaurants.find((r) => r.id === order.restaurantId)!.lng,
+                    },
+                    { lat: order.lat as number, lng: order.lng as number }
+                  )
+                : null
             }
           />
         </section>

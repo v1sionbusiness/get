@@ -61,8 +61,13 @@ export function LiveMap({ order, restaurant }: { order: Order; restaurant: LatLn
   const riderRef = useRef<Marker | null>(null);
   const [ready, setReady] = useState(false);
 
-  const dest: LatLng = { lat: order.lat ?? 14.5706, lng: order.lng ?? 121.0253 };
-  const origin: LatLng = restaurant ?? { lat: dest.lat + 0.012, lng: dest.lng - 0.009 };
+  // Destination falls back to a spot just beside the restaurant branch when the
+  // order carries no pin (rare) — never to a hardcoded city.
+  const origin: LatLng = restaurant ?? { lat: 14.5706, lng: 121.0253 };
+  const hasPin = typeof order.lat === "number" && typeof order.lng === "number";
+  const dest: LatLng = hasPin
+    ? { lat: order.lat as number, lng: order.lng as number }
+    : { lat: origin.lat + 0.006, lng: origin.lng - 0.005 };
   const routeRef = useRef<LatLng[]>(buildRoute(origin, dest));
   const orderRef = useRef(order);
   orderRef.current = order;

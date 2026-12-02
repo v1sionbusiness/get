@@ -148,25 +148,25 @@ function HomeSkeleton() {
 
 const promos = [
   {
-    image: "/images/chicken-1.jpg",
+    image: "/images/food/chicken-bucket.png",
     title: "8-pc Chickenjoy Bucket ₱749",
     subtitle: "Jollibee — family size, simulated money only",
     restaurantId: "jollibee",
   },
   {
-    image: "/images/burger-4.jpg",
+    image: "/images/food/burger-double.png",
     title: "Big Mac ₱199, all day",
     subtitle: "McDonald's — cravings on the house",
     restaurantId: "mcdonalds",
   },
   {
-    image: "/images/chicken-5.jpg",
+    image: "/images/food/chicken-sandwich.png",
     title: "Famous Chicken Sandwich ₱165",
     subtitle: "Popeyes — crispy, spicy, pretend",
     restaurantId: "popeyes",
   },
   {
-    image: "/images/pizza-1.jpg",
+    image: "/images/food/pizza-pan.png",
     title: "Personal Pan Pizza from ₱199",
     subtitle: "Pizza Hut — pan-tastic demo deals",
     restaurantId: "pizza-hut",

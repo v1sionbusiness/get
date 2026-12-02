@@ -26,6 +26,43 @@ export async function reverseGeocode(lat: number, lng: number): Promise<string |
   }
 }
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Forward-geocode a typed address via Nominatim, with retries.
+ *
+ * Nominatim rate-limits to ~1 request per second and can 4xx on very long
+ * query strings, so each attempt waits a beat and progressively simplifies
+ * the query (dropping unit/house-number segments from the front). Without
+ * this, a single failed lookup used to silently anchor the demo rider at the
+ * restaurant branch — e.g. a Bocaue address showing a rider in Manila.
+ */
+export async function geocodeAddress(address: string): Promise<{ lat: number; lng: number } | null> {
+  const parts = address.split(",").map((p) => p.trim()).filter(Boolean);
+  const queries = [address, ...[3, 2].map((n) => (parts.length > n ? parts.slice(-n).join(", ") : null))].filter(
+    (q): q is string => Boolean(q)
+  );
+  for (let attempt = 0; attempt < queries.length; attempt++) {
+    if (attempt > 0) await sleep(1_100); // stay under the Nominatim rate limit
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(
+          queries[attempt]
+        )}&limit=1&countrycodes=ph`,
+        { headers: { Accept: "application/json" } }
+      );
+      if (!res.ok) continue;
+      const hits = (await res.json()) as { lat: string; lon: string }[];
+      const lat = parseFloat(hits[0]?.lat ?? "");
+      const lng = parseFloat(hits[0]?.lon ?? "");
+      if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng };
+    } catch {
+      // network hiccup — try the next attempt
+    }
+  }
+  return null;
+}
+
 /**
  * Interactive OpenStreetMap picker (Leaflet, no API key needed).
  * Click anywhere or drag the pin to set your delivery location.

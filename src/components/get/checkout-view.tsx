@@ -36,7 +36,7 @@ import { Switch } from "@/components/ui/switch";
 import { AddressDialog } from "@/components/get/address-dialog";
 import { geocodeAddress } from "@/components/get/map-picker";
 import { VOUCHER_LABEL, type Restaurant } from "@/lib/data";
-import { peso } from "@/lib/order";
+import { createOrder, peso } from "@/lib/order";
 import { selectActiveAddress, useGetStore, type PaymentMethod } from "@/lib/store";
 import { toast } from "@/hooks/use-toast";
 import { fadeUp, staggerContainer } from "@/components/get/motion-presets";
@@ -114,26 +114,25 @@ export function CheckoutView({ restaurant }: { restaurant: Restaurant }) {
           });
         }
       }
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          restaurantId: restaurant.id,
-          restaurantName: restaurant.name,
-          items: cart.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
-          subtotal,
-          deliveryFee: restaurant.deliveryFee,
-          discount,
-          total,
-          payment,
-          address: activeAddress.address,
-          lat,
-          lng,
-        }),
+      // The app is a static export, so the order is built entirely in the
+      // browser and kept in the persisted store. No server involved.
+      const order = createOrder({
+        restaurantId: restaurant.id,
+        restaurantName: restaurant.name,
+        items: cart.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
+        subtotal,
+        deliveryFee: restaurant.deliveryFee,
+        discount,
+        total,
+        payment,
+        address: activeAddress.address,
+        lat,
+        lng,
       });
-      if (!res.ok) throw new Error("Order failed");
-      const data = (await res.json()) as { order: Parameters<typeof addOrder>[0] };
-      addOrder(data.order);
+      // Brief simulated "sending to restaurant" pause so the placing
+      // spinner is visible, matching the original demo pacing.
+      await new Promise((r) => setTimeout(r, 600));
+      addOrder(order);
       toast({
         title: "Order placed (simulated)",
         description: "Track your pretend rider live. No real food, no real charges.",
@@ -142,7 +141,7 @@ export function CheckoutView({ restaurant }: { restaurant: Restaurant }) {
     } catch {
       toast({
         title: "Could not place order",
-        description: "Please check your connection and try again.",
+        description: "Something went wrong locally. Please try again.",
         variant: "destructive",
       });
     } finally {

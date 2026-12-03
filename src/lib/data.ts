@@ -52,18 +52,33 @@ export interface Category {
 
 export const VOUCHER_LABEL = "GET voucher: 20% off (up to ₱100)";
 
+/**
+ * Prefix for static asset URLs.
+ *
+ * The GitHub Pages deployment serves the app under /get/ (basePath), but
+ * next/image with `unoptimized: true` does not prefix manually-built paths,
+ * so every image path below runs through asset(). NEXT_PUBLIC_BASE_PATH is
+ * inlined by next.config `env` only for the Pages build; local dev/server
+ * builds get "" and unchanged root paths.
+ */
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+export function asset(path: string): string {
+  return `${BASE_PATH}${path}`;
+}
+
 export const categories: Category[] = [
-  { key: "all", label: "All", image: "/images/food/cover-filipino.png" },
-  { key: "chicken", label: "Fried Chicken", image: "/images/food/chicken-bucket.png" },
-  { key: "burger", label: "Burgers", image: "/images/food/burger-cheese.png" },
-  { key: "pizza", label: "Pizza", image: "/images/food/pizza-pepperoni.png" },
-  { key: "sushi", label: "Japanese", image: "/images/food/sushi-set.png" },
-  { key: "filipino", label: "Filipino", image: "/images/food/silog-beef.png" },
-  { key: "coffee", label: "Coffee", image: "/images/food/hot-latte.png" },
-  { key: "dessert", label: "Desserts", image: "/images/food/cheesecake.png" },
-  { key: "noodles", label: "Noodles", image: "/images/food/wonton-mami.png" },
-  { key: "rice", label: "Rice Meals", image: "/images/food/chao-fan.png" },
-  { key: "milktea", label: "Milk Tea", image: "/images/food/boba-classic.png" },
+  { key: "all", label: "All", image: asset("/images/food/cover-filipino.png") },
+  { key: "chicken", label: "Fried Chicken", image: asset("/images/food/chicken-bucket.png") },
+  { key: "burger", label: "Burgers", image: asset("/images/food/burger-cheese.png") },
+  { key: "pizza", label: "Pizza", image: asset("/images/food/pizza-pepperoni.png") },
+  { key: "sushi", label: "Japanese", image: asset("/images/food/sushi-set.png") },
+  { key: "filipino", label: "Filipino", image: asset("/images/food/kare-kare.png") },
+  { key: "coffee", label: "Coffee", image: asset("/images/food/hot-latte.png") },
+  { key: "dessert", label: "Desserts", image: asset("/images/food/cheesecake.png") },
+  { key: "noodles", label: "Noodles", image: asset("/images/food/beef-noodle-soup.png") },
+  { key: "rice", label: "Rice Meals", image: asset("/images/food/chao-fan.png") },
+  { key: "milktea", label: "Milk Tea", image: asset("/images/food/boba-classic.png") },
 ];
 
 const it = (
@@ -78,7 +93,7 @@ const it = (
   name,
   description,
   price,
-  image: `/images/food/${food}.png`,
+  image: asset(`/images/food/${food}.png`),
   popular: popular || undefined,
 });
 
@@ -103,7 +118,7 @@ export const restaurants: Restaurant[] = [
     address: "123 Jupiter St, Bel-Air, Makati City",
     lat: 14.5655,
     lng: 121.0182,
-    cover: "/images/food/fried-chicken-2.png",
+    cover: asset("/images/food/fried-chicken-2.png"),
     sections: [
       {
         id: "chickenjoy",
@@ -142,9 +157,9 @@ export const restaurants: Restaurant[] = [
         id: "jollibee-breakfast",
         title: "Breakfast (6-11 AM)",
         items: [
-          it("jb-f1", "Tapsilog", "Beef tapa, garlic rice, sunny-side egg and tomato.", 115, "silog-beef", true),
-          it("jb-f2", "Longsilog", "Sweet longganisa, garlic rice and sunny-side egg.", 99, "silog-beef"),
-          it("jb-f3", "Corned Beef Silog", "Corned beef with garlic rice and egg.", 105, "silog-beef"),
+          it("jb-f1", "Tapsilog", "Beef tapa, garlic rice, sunny-side egg and tomato.", 115, "silog-pork", true),
+          it("jb-f2", "Longsilog", "Sweet longganisa, garlic rice and sunny-side egg.", 99, "silog-pork"),
+          it("jb-f3", "Corned Beef Silog", "Corned beef with garlic rice and egg.", 105, "silog-pork"),
           it("jb-f4", "Breakfast Chickenjoy", "1-pc Chickenjoy with garlic rice and gravy.", 99, "fried-chicken-1"),
         ],
       },
@@ -178,7 +193,7 @@ export const restaurants: Restaurant[] = [
     address: "Corner Kalayaan Ave, Poblacion, Makati City",
     lat: 14.568,
     lng: 121.022,
-    cover: "/images/food/burger-cheese.png",
+    cover: asset("/images/food/burger-cheese.png"),
     sections: [
       {
         id: "mcd-burgers",
@@ -252,7 +267,7 @@ export const restaurants: Restaurant[] = [
     address: "Rockwell Drive, Poblacion, Makati City",
     lat: 14.5674,
     lng: 121.0212,
-    cover: "/images/food/chicken-bucket.png",
+    cover: asset("/images/food/chicken-bucket.png"),
     sections: [
       {
         id: "kfc-original",
@@ -302,7 +317,7 @@ export const restaurants: Restaurant[] = [
     address: "Paseo de Roxas, Makati City",
     lat: 14.5639,
     lng: 121.0238,
-    cover: "/images/food/burger-whopper.png",
+    cover: asset("/images/food/burger-whopper.png"),
     sections: [
       {
         id: "bk-whopper",
@@ -351,7 +366,7 @@ export const restaurants: Restaurant[] = [
     address: "Ayala Ave, Makati City",
     lat: 14.5624,
     lng: 121.0246,
-    cover: "/images/food/burger-double.png",
+    cover: asset("/images/food/burger-double.png"),
     sections: [
       {
         id: "wd-burgers",
@@ -400,7 +415,7 @@ export const restaurants: Restaurant[] = [
     address: "Valero St, Salcedo Village, Makati City",
     lat: 14.5706,
     lng: 121.0262,
-    cover: "/images/food/wonton-mami.png",
+    cover: asset("/images/food/lauriat.png"),
     sections: [
       {
         id: "ck-chaofan",
@@ -419,7 +434,7 @@ export const restaurants: Restaurant[] = [
           it("ck-5", "Beef Wonton Lauriat", "Full meal with beef wonton mami, rice, siomai and dessert.", 179, "lauriat", true),
           it("ck-6", "Sweet & Sour Pork Lauriat", "Sweet and sour pork with rice, lumpia and dessert.", 165, "sweet-sour-pork"),
           it("ck-7", "Braised Beef Noodle Soup", "Slow-braised beef with egg noodles in rich broth.", 155, "beef-noodle-soup"),
-          it("ck-8", "Beef Wonton Mami", "Noodle soup with beef and wontons.", 129, "wonton-mami"),
+          it("ck-8", "Beef Wonton Mami", "Noodle soup with beef and wontons.", 129, "beef-noodle-soup"),
         ],
       },
       {
@@ -457,7 +472,7 @@ export const restaurants: Restaurant[] = [
     address: "Chino Roces Ave, Makati City",
     lat: 14.5618,
     lng: 121.0187,
-    cover: "/images/food/inasal.png",
+    cover: asset("/images/food/inasal.png"),
     sections: [
       {
         id: "mi-inasal",
@@ -503,7 +518,7 @@ export const restaurants: Restaurant[] = [
     address: "Gil Puyat Ave, Makati City",
     lat: 14.5697,
     lng: 121.0274,
-    cover: "/images/food/lasagna.png",
+    cover: asset("/images/food/lasagna.png"),
     sections: [
       {
         id: "gw-pizza",
@@ -543,7 +558,7 @@ export const restaurants: Restaurant[] = [
     address: "Glorietta, Ayala Center, Makati City",
     lat: 14.5591,
     lng: 121.0211,
-    cover: "/images/food/pizza-pan.png",
+    cover: asset("/images/food/pizza-pan.png"),
     sections: [
       {
         id: "ph-pan",
@@ -583,7 +598,7 @@ export const restaurants: Restaurant[] = [
     address: "Buendia Ave, Makati City",
     lat: 14.5657,
     lng: 121.0257,
-    cover: "/images/food/chicken-sandwich.png",
+    cover: asset("/images/food/chicken-sandwich.png"),
     sections: [
       {
         id: "pp-chicken",
@@ -629,7 +644,7 @@ export const restaurants: Restaurant[] = [
     address: "Del Pilar St, Salcedo Village, Makati City",
     lat: 14.5597,
     lng: 121.0193,
-    cover: "/images/food/pizza-supreme.png",
+    cover: asset("/images/food/pizza-supreme.png"),
     sections: [
       {
         id: "sh-pizza",
@@ -675,15 +690,15 @@ export const restaurants: Restaurant[] = [
     address: "L.V. Locsin Bldg, Makati City",
     lat: 14.5663,
     lng: 121.0175,
-    cover: "/images/food/frappe.png",
+    cover: asset("/images/food/white-mocha-frappe.png"),
     sections: [
       {
         id: "sb-frap",
         title: "Frappuccino Blended",
         items: [
-          it("sb-1", "Caramel Frappuccino (Tall)", "Caramel, milk and ice blended with coffee.", 180, "frappe", true),
-          it("sb-2", "Mocha Frappuccino (Tall)", "Chocolate and coffee blended with ice.", 180, "frappe"),
-          it("sb-3", "Java Chip Frappuccino (Tall)", "Coffee blended with chocolate chips.", 190, "frappe"),
+          it("sb-1", "Caramel Frappuccino (Tall)", "Caramel, milk and ice blended with coffee.", 180, "iced-latte", true),
+          it("sb-2", "Mocha Frappuccino (Tall)", "Chocolate and coffee blended with ice.", 180, "white-mocha-frappe"),
+          it("sb-3", "Java Chip Frappuccino (Tall)", "Coffee blended with chocolate chips.", 190, "white-mocha-frappe"),
         ],
       },
       {
@@ -727,7 +742,7 @@ export const restaurants: Restaurant[] = [
     address: "78 Jupiter St, Bel-Air, Makati City",
     lat: 14.5672,
     lng: 121.017,
-    cover: "/images/food/chicken-bucket.png",
+    cover: asset("/images/food/chicken-bucket.png"),
     sections: [
       {
         id: "bestsellers",
@@ -766,7 +781,7 @@ export const restaurants: Restaurant[] = [
     address: "Bonifacio High Street, Taguig City",
     lat: 14.5532,
     lng: 121.0249,
-    cover: "/images/food/smash-burger.png",
+    cover: asset("/images/food/smash-burger.png"),
     sections: [
       {
         id: "bestsellers",
@@ -805,7 +820,7 @@ export const restaurants: Restaurant[] = [
     address: "Poblacion, Makati City",
     lat: 14.569,
     lng: 121.0268,
-    cover: "/images/food/pizza-pepperoni.png",
+    cover: asset("/images/food/pizza-pepperoni.png"),
     sections: [
       {
         id: "bestsellers",
@@ -843,7 +858,7 @@ export const restaurants: Restaurant[] = [
     address: "Little Tokyo, Makati City",
     lat: 14.5677,
     lng: 121.0245,
-    cover: "/images/food/sushi-set.png",
+    cover: asset("/images/food/sushi-set.png"),
     sections: [
       {
         id: "rolls",
@@ -881,7 +896,7 @@ export const restaurants: Restaurant[] = [
     address: "Malate, Manila City",
     lat: 14.573,
     lng: 120.986,
-    cover: "/images/food/sinigang.png",
+    cover: asset("/images/food/sinigang.png"),
     sections: [
       {
         id: "bahay",
@@ -896,7 +911,7 @@ export const restaurants: Restaurant[] = [
         id: "silog",
         title: "Silog & Crunchy",
         items: [
-          it("al-tapsi", "Tapsilog", "Beef tapa, garlic rice and sunny-side egg.", 159, "silog-beef", true),
+          it("al-tapsi", "Tapsilog", "Beef tapa, garlic rice and sunny-side egg.", 159, "silog-pork", true),
           it("al-lechon", "Lechon Kawali Plate", "Crispy pork belly with rice and lechon sauce.", 199, "lechon-kawali"),
           it("al-lumpia", "Lumpiang Shanghai 10pc", "Crunchy pork spring rolls with sweet chili dip.", 129, "lumpia"),
         ],
@@ -919,7 +934,7 @@ export const restaurants: Restaurant[] = [
     address: "Legaspi Village, Makati City",
     lat: 14.562,
     lng: 121.0195,
-    cover: "/images/food/hot-latte.png",
+    cover: asset("/images/food/hot-latte.png"),
     sections: [
       {
         id: "coffee",
@@ -957,7 +972,7 @@ export const restaurants: Restaurant[] = [
     address: "San Juan City",
     lat: 14.601,
     lng: 121.03,
-    cover: "/images/food/cheesecake.png",
+    cover: asset("/images/food/cheesecake.png"),
     sections: [
       {
         id: "cakes",
@@ -994,7 +1009,7 @@ export const restaurants: Restaurant[] = [
     address: "Ermita, Manila City",
     lat: 14.577,
     lng: 120.987,
-    cover: "/images/food/tantanmen.png",
+    cover: asset("/images/food/tantanmen.png"),
     sections: [
       {
         id: "ramen",
@@ -1008,10 +1023,10 @@ export const restaurants: Restaurant[] = [
         id: "bowls",
         title: "Bowls & Sides",
         items: [
-          it("nr-wanton", "Beef Wanton Noodle Soup", "Beef broth, wanton dumplings and egg noodles.", 230, "wonton-mami"),
+          it("nr-wanton", "Beef Wanton Noodle Soup", "Beef broth, wanton dumplings and egg noodles.", 230, "beef-noodle-soup"),
           it("nr-stirfry", "Stir-Fry Noodles with Chicken", "Wok-tossed noodles, chicken and vegetables.", 220, "tantanmen"),
           it("nr-gyoza", "Pan-Fried Gyoza 5pc", "Crispy-bottom dumplings with dipping sauce.", 160, "gyoza"),
-          it("nr-mami", "Mami Classic", "Filipino-style chicken noodle soup.", 180, "wonton-mami"),
+          it("nr-mami", "Mami Classic", "Filipino-style chicken noodle soup.", 180, "beef-noodle-soup"),
         ],
       },
     ],
@@ -1031,7 +1046,7 @@ export const restaurants: Restaurant[] = [
     address: "Kapitolyo, Pasig City",
     lat: 14.581,
     lng: 121.026,
-    cover: "/images/food/bbq-skewers.png",
+    cover: asset("/images/food/bbq-skewers.png"),
     sections: [
       {
         id: "inasal",
@@ -1046,7 +1061,7 @@ export const restaurants: Restaurant[] = [
         title: "Rice Plates",
         items: [
           it("gr-bangus", "Grilled Bangus Meal", "Milkfish marinated and grilled, with rice.", 199, "inasal"),
-          it("gr-tapa", "Beef Tapa Plate", "Cured beef strips with garlic rice and egg.", 210, "silog-beef"),
+          it("gr-tapa", "Beef Tapa Plate", "Cured beef strips with garlic rice and egg.", 210, "silog-pork"),
           it("gr-combo", "Grilled Combo Platter", "Inasal, BBQ skewers, liempo. Good for 2-3.", 420, "bbq-skewers"),
           it("gr-liempo", "Liempo Plate", "Grilled pork belly with soy-vinegar dip.", 195, "liempo"),
         ],
@@ -1070,7 +1085,7 @@ export const restaurants: Restaurant[] = [
     address: "Maginhawa St, Quezon City",
     lat: 14.635,
     lng: 121.074,
-    cover: "/images/food/boba-brown-sugar.png",
+    cover: asset("/images/food/boba-brown-sugar.png"),
     sections: [
       {
         id: "milktea",

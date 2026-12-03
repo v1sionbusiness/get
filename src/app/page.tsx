@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Header } from "@/components/get/header";
 import { Footer } from "@/components/get/footer";
@@ -15,7 +15,7 @@ import { OrdersView } from "@/components/get/orders-view";
 import { AboutView, PrivacyView, TermsView } from "@/components/get/legal-views";
 import { viewTransition } from "@/components/get/motion-presets";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Restaurant } from "@/lib/data";
+import { restaurants as RESTAURANTS } from "@/lib/data";
 import { useGetStore } from "@/lib/store";
 
 function AppSkeleton() {
@@ -38,10 +38,16 @@ const LEGAL_TITLES: Record<string, string> = {
   privacy: "Privacy Policy",
 };
 
+// Hydration guard without setState-in-effect: false during SSR/hydration render,
+// true on the client afterwards. Keeps persisted-store reads out of the server HTML.
+const emptySubscribe = () => () => {};
+
 export default function Home() {
-  const [mounted, setMounted] = useState(false);
-  const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null);
-  const [loadError, setLoadError] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const view = useGetStore((s) => s.view);
   const go = useGetStore((s) => s.go);
@@ -50,32 +56,11 @@ export default function Home() {
   const activeOrderId = useGetStore((s) => s.activeOrderId);
   const orders = useGetStore((s) => s.orders);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Static export: menu data ships with the bundle, no API fetch needed.
+  const restaurants = RESTAURANTS;
 
-  const load = useCallback(async () => {
-    setLoadError(false);
-    setRestaurants(null);
-    try {
-      const res = await fetch("/api/restaurants");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as { restaurants: Restaurant[] };
-      if (!Array.isArray(data.restaurants) || data.restaurants.length === 0) {
-        throw new Error("Empty restaurant list");
-      }
-      setRestaurants(data.restaurants);
-    } catch {
-      setLoadError(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const restaurant = restaurants?.find((r) => r.id === selectedRestaurantId) ?? null;
-  const cartRestaurant = restaurants?.find((r) => r.id === cartRestaurantId) ?? null;
+  const restaurant = restaurants.find((r) => r.id === selectedRestaurantId) ?? null;
+  const cartRestaurant = restaurants.find((r) => r.id === cartRestaurantId) ?? null;
   const activeOrder = orders.find((o) => o.id === activeOrderId) ?? null;
 
   // View guards: keep the app in a consistent state after reloads.
@@ -107,14 +92,7 @@ export default function Home() {
   const renderView = () => {
     switch (view) {
       case "home":
-        return (
-          <HomeView
-            restaurants={restaurants ?? []}
-            loading={restaurants === null}
-            error={loadError}
-            onRetry={() => void load()}
-          />
-        );
+        return <HomeView restaurants={restaurants} loading={false} error={false} onRetry={() => undefined} />;
       case "restaurant":
         return restaurant ? <RestaurantView restaurant={restaurant} /> : null;
       case "checkout":

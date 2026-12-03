@@ -7,7 +7,7 @@ import { AlertTriangle, Bike, Clock, MapPin, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { categories, type Restaurant } from "@/lib/data";
+import { asset, categories, type Restaurant } from "@/lib/data";
 import { peso } from "@/lib/order";
 import { useGetStore } from "@/lib/store";
 import { fadeUp, staggerContainer } from "@/components/get/motion-presets";
@@ -148,25 +148,25 @@ function HomeSkeleton() {
 
 const promos = [
   {
-    image: "/images/food/chicken-bucket.png",
+    image: asset("/images/food/chicken-bucket.png"),
     title: "8-pc Chickenjoy Bucket ₱749",
     subtitle: "Jollibee — family size, simulated money only",
     restaurantId: "jollibee",
   },
   {
-    image: "/images/food/burger-double.png",
+    image: asset("/images/food/burger-double.png"),
     title: "Big Mac ₱199, all day",
     subtitle: "McDonald's — cravings on the house",
     restaurantId: "mcdonalds",
   },
   {
-    image: "/images/food/chicken-sandwich.png",
+    image: asset("/images/food/chicken-sandwich.png"),
     title: "Famous Chicken Sandwich ₱165",
     subtitle: "Popeyes — crispy, spicy, pretend",
     restaurantId: "popeyes",
   },
   {
-    image: "/images/food/pizza-pan.png",
+    image: asset("/images/food/pizza-pan.png"),
     title: "Personal Pan Pizza from ₱199",
     subtitle: "Pizza Hut — pan-tastic demo deals",
     restaurantId: "pizza-hut",

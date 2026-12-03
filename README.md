@@ -25,7 +25,15 @@ A food order & delivery **simulator** named **get**, inspired by GrabFood. Brows
 - [Leaflet](https://leafletjs.com/) + OpenStreetMap tiles/Nominatim geocoding (no API key needed)
 - [Framer Motion](https://motion.dev/) animations
 - Zustand (persisted cart, addresses, orders, and view state)
-- Next.js API routes (`GET /api/restaurants`, `POST /api/orders`, `GET /api/orders?id=...`)
+- 100% static: menus and orders live in the browser, no backend
+
+## Deployment
+
+The app deploys to **GitHub Pages** as a fully static export:
+
+- Live URL: https://v1sionbusiness.github.io/get/
+- Workflow: `.github/workflows/deploy-pages.yml` (runs on every push to `main`)
+- Build: `bun run build:pages` → static `out/` with `basePath: /get`
 
 ## Getting started
 
@@ -42,8 +50,6 @@ Open http://localhost:3000, pin your address on the map, and place a simulated o
 src/
   app/
     page.tsx                  # the whole app (single-page, state-driven views)
-    api/restaurants/route.ts  # restaurant catalog endpoint
-    api/orders/route.ts       # order creation + lookup endpoint
   components/get/             # get app UI (home, restaurant, checkout, tracking, orders, maps, legal)
   lib/
     data.ts                   # simulated restaurant + menu data (real chains, demo prices)

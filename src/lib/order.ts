@@ -37,6 +37,69 @@ export const RIDERS: Rider[] = [
   { name: "Paolo Mendoza", vehicle: "Suzuki Skydrive", plate: "MQR 6410" },
 ];
 
+export function paymentLabel(method: string): string {
+  switch (method) {
+    case "gcash":
+      return "GCash";
+    case "card":
+      return "Credit / Debit Card";
+    default:
+      return "Cash on Delivery";
+  }
+}
+
+export interface CreateOrderInput {
+  restaurantId: string;
+  restaurantName: string;
+  items: OrderItem[];
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  total: number;
+  payment: string;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+}
+
+function clampQty(qty: number): number {
+  return Math.max(1, Math.min(20, Math.round(qty)));
+}
+
+/**
+ * Builds a simulated order entirely in the browser. The app is a static
+ * export (GitHub Pages), so there is no server to keep an order store —
+ * orders live in the persisted zustand store instead.
+ */
+export function createOrder(input: CreateOrderInput): Order {
+  const id = `GT-${Date.now().toString(36).toUpperCase()}-${Math.random()
+    .toString(36)
+    .slice(2, 6)
+    .toUpperCase()}`;
+  return {
+    id,
+    restaurantId: input.restaurantId,
+    restaurantName: input.restaurantName,
+    items: input.items.slice(0, 50).map((it) => ({
+      name: it.name || "Item",
+      qty: clampQty(it.qty),
+      price: Math.max(0, Number(it.price) || 0),
+    })),
+    subtotal: Math.max(0, input.subtotal),
+    deliveryFee: Math.max(0, input.deliveryFee),
+    discount: Math.max(0, input.discount),
+    total: Math.max(0, input.total),
+    payment: input.payment,
+    paymentLabel: paymentLabel(input.payment),
+    address: input.address,
+    lat: input.lat,
+    lng: input.lng,
+    rider: RIDERS[Math.floor(Math.random() * RIDERS.length)],
+    createdAt: Date.now(),
+    etaMinutes: 25 + Math.floor(Math.random() * 10),
+  };
+}
+
 /**
  * Demo mode: the whole delivery journey is accelerated to ~2.5 minutes
  * so users can watch the order move through every stage in real time.

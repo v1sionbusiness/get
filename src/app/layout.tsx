@@ -25,7 +25,10 @@ export const metadata: Metadata = {
     "fast food menu simulator",
   ],
   icons: {
-    icon: "/favicon-get.svg",
+    // Relative on purpose: metadata icons are NOT basePath-prefixed in the
+    // static export, and a document-relative href works both on GitHub Pages
+    // (/get/) and when serving the standalone server locally (/).
+    icon: "favicon-get.svg",
   },
   openGraph: {
     title: "get — Food Delivery Simulator",
